@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import React from "react";
 import styled from "styled-components";
 
-import MainVideo from "../assets/Walking Girl.mp4";
+import MainVideo from "../assets/Svgs/movie/movework.mp4";
 
 const VideoContainer = styled.section`
   width: 100%;
@@ -108,7 +108,15 @@ const CoverVideo = () => {
             data-scroll-delay="0.13"
             data-scroll-speed="4"
           >
-            W
+            F
+          </motion.h1>
+          <motion.h1
+            variants={item}
+            data-scroll
+            data-scroll-delay="0.11"
+            data-scroll-speed="4"
+          >
+            r
           </motion.h1>
           <motion.h1
             variants={item}
@@ -116,7 +124,15 @@ const CoverVideo = () => {
             data-scroll-delay="0.09"
             data-scroll-speed="4"
           >
-            i
+            e
+          </motion.h1>
+          <motion.h1
+            variants={item}
+            data-scroll
+            data-scroll-delay="0.07"
+            data-scroll-speed="4"
+          >
+            d
           </motion.h1>
           <motion.h1
             variants={item}
@@ -124,12 +140,28 @@ const CoverVideo = () => {
             data-scroll-delay="0.06"
             data-scroll-speed="4"
           >
-            b
+            L
+          </motion.h1>
+          <motion.h1
+            variants={item}
+            data-scroll
+            data-scroll-delay="0.05"
+            data-scroll-speed="4"
+          >
+            i
           </motion.h1>
           <motion.h1
             variants={item}
             data-scroll
             data-scroll-delay="0.04"
+            data-scroll-speed="4"
+          >
+            n
+          </motion.h1>
+          <motion.h1
+            variants={item}
+            data-scroll
+            data-scroll-delay="0.03"
             data-scroll-speed="4"
           >
             e

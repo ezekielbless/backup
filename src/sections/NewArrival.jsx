@@ -1,27 +1,24 @@
 import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
-import React, {  useLayoutEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef, useState, useEffect } from 'react';
 import styled from 'styled-components';
 
-import img1 from '../assets/Images/11.webp';
-import img2 from '../assets/Images/12.webp';
-import img3 from '../assets/Images/13.webp';
-import img4 from '../assets/Images/14.webp';
+import img1Default from '../assets/image/image 11.jpg';
+import img2Default from '../assets/image/image 12.jpg';
+import img3Default from '../assets/image/image 13.jpg';
+import img4Default from '../assets/image/image 14.jpg';
 
 const Section = styled.section`
   min-height: 100vh;
-  /* height: auto; */
   width: 100%;
   margin: 0 auto;
-  /* height: 300vh; */
 
   display: flex;
   justify-content: center;
   align-items: center;
 
   position: relative;
-  /* background-color: ${(props) => props.theme.text}; */
 `;
 
 const Overlay = styled.div`
@@ -67,7 +64,6 @@ const Container = styled.div`
   transform: translate(-50%, 0%);
   width: 25vw;
   height: auto;
-  /* background-color: yellow; */
 
   display: flex;
   flex-direction: column;
@@ -93,7 +89,6 @@ const Title = styled(motion.h1)`
   font-size: ${(props) => props.theme.fontxxxl};
   font-family: 'Kaushan Script';
   font-weight: 300;
-  /* text-transform: capitalize; */
   color: ${(props) => props.theme.body};
   text-shadow: 1px 1px 1px ${(props) => props.theme.text};
 
@@ -137,6 +132,8 @@ const Item = styled.div`
   margin: 5rem 0;
 
   h2 {
+    color: ${props => props.theme.body};
+    text-shadow: 1px 1px 1px ${props => props.theme.text};
   }
 
   img {
@@ -154,18 +151,36 @@ const Photos = ({ img, name }) => {
   );
 };
 
-const NewArrival = () => {
-   gsap.registerPlugin(ScrollTrigger);
-  const ref = useRef(null);
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5005/api';
 
+const NewArrival = () => {
+  gsap.registerPlugin(ScrollTrigger);
+  const ref = useRef(null);
   const ScrollingRef = useRef(null);
 
+  const [items, setItems] = useState([
+    { imageUrl: img1Default, name: "Senator Top" },
+    { imageUrl: img2Default, name: "GSB Casual Shirt" },
+    { imageUrl: img3Default, name: "Agbada Set" },
+    { imageUrl: img4Default, name: "Ankara Ruffle Gown" },
+  ]);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/assets/new-arrival`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data.length > 0) {
+          setItems(data.data);
+        }
+      })
+      .catch(err => console.error("Error fetching new-arrival images:", err));
+  }, []);
 
   useLayoutEffect(() => {
     let element = ref.current;
-
     let scrollingElement = ScrollingRef.current;
-let t1= gsap.timeline();
+    let t1 = gsap.timeline();
+
     setTimeout(() => {
       let mainHeight = scrollingElement.scrollHeight;
       element.style.height = `calc(${mainHeight / 4}px)`;
@@ -177,26 +192,21 @@ let t1= gsap.timeline();
           scroller: '.App', //locomotive-scroll
           scrub: 1,
           pin: true,
-          // markers: true,
         },
         ease: 'none',
       });
 
       t1.fromTo(
         scrollingElement,
-        {
-          y: '0',
-        },
+        { y: '0' },
         {
           y: '-100%',
           scrollTrigger: {
-            // id: `section-${index + 1}`,
             trigger: scrollingElement,
             start: 'top top',
             end: 'bottom top',
             scroller: '.App',
             scrub: 1,
-            // markers: true,
           },
         },
       );
@@ -209,10 +219,10 @@ let t1= gsap.timeline();
       t1.kill();
       ScrollTrigger.kill();
     };
-  }, []);
+  }, [items]);
 
   return (
-    <Section  ref={ref} id="fixed-target" className="new-arrival">
+    <Section ref={ref} id="fixed-target" className="new-arrival">
       <Overlay />
 
       <Title
@@ -222,10 +232,9 @@ let t1= gsap.timeline();
       </Title>
 
       <Container ref={ScrollingRef}>
-        <Photos img={img1} name="Denim" />
-        <Photos img={img2} name="Cool Dresses" />
-        <Photos img={img3} name="Jackets" />
-        <Photos img={img4} name="T-shirts" />
+        {items.map((item, index) => (
+          <Photos key={index} img={item.imageUrl} name={item.name} />
+        ))}
       </Container>
 
       <Text data-scroll data-scroll-speed="-4">

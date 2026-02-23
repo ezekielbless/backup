@@ -1,9 +1,9 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 
-import img1 from "../assets/Images/1.webp";
-import img2 from "../assets/Images/2.webp";
-import img3 from "../assets/Images/3.webp";
+import img1Default from "../assets/image/image 1.jpg";
+import img2Default from "../assets/image/image 2.jpg";
+import img3Default from "../assets/image/image 3.jpg";
 
 const Section = styled.section`
   min-height: 100vh;
@@ -20,8 +20,6 @@ const Section = styled.section`
   @media (max-width: 30em) {
     width: 100vw;
   }
-  /* justify-content: center;
-  align-items: center; */
 `;
 
 const Left = styled.div`
@@ -61,7 +59,6 @@ const Left = styled.div`
 const Right = styled.div`
   width: 50%;
   position: relative;
-  /* min-height: 100vh; */
 
   img {
     width: 100%;
@@ -112,7 +109,6 @@ const Title = styled.h1`
   font-size: ${(props) => props.theme.fontBig};
   font-family: "Kaushan Script";
   font-weight: 300;
-  /* text-transform: capitalize; */
 
   position: absolute;
   top: 1rem;
@@ -133,7 +129,23 @@ const Title = styled.h1`
   }
 `;
 
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5005/api';
+
 const About = () => {
+  const [images, setImages] = useState([img1Default, img2Default, img3Default]);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/assets/about`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data.length > 0) {
+          const fetchedImages = data.data.map(asset => asset.imageUrl);
+          setImages(fetchedImages);
+        }
+      })
+      .catch(err => console.error("Error fetching about images:", err));
+  }, []);
+
   return (
     <Section id="fixed-target" className="about">
       <Title
@@ -144,29 +156,30 @@ const About = () => {
         About Us
       </Title>
       <Left data-scroll data-scroll-sticky data-scroll-target="#fixed-target">
-        We&apos;re fashion studio based in california. We create unique designs
-        that will blow your mind. We also design unique jewellary pieces.
+        We&apos;re a fashion couture studio based in Koforidua, Ghana. We create
+        unique, tailor-made designs that will blow your mind — from Kaftans and
+        Agbada to Vintage shirts, Trousers and more.
         Fashion is an ART that can not be grasped by everyone.
         <br />
         <br />
-        We are very dedicated to making our products. We offer unique and
-        creative products to a wide range of people. We have a variety of
-        styles, but for most people, all of the options are in the box. We
-        specialize in making things that make you happy.
+        We are very dedicated to crafting our products. We offer unique and
+        creative pieces to a wide range of people across Ghana and beyond. Every
+        stitch is made with love, care and precision — because you deserve
+        nothing less than the best.
         <br />
         <br />
-        We strive to build on our vision. As a fashion label, we do our best to
-        create amazing experiences for all people. We are always looking to make
-        something that is easy for everyone.
+        Located at Koforidua, Okorase (State Housing Junction), we strive to
+        build on our vision as a fashion label. We are always looking to create
+        something amazing that fits everyone perfectly.
       </Left>
 
       <Right>
-        <img width="400" height="600" src={img1} alt="About Us" />
+        <img width="400" height="600" src={images[0] || img1Default} alt="About Us" />
         <img
           width="400"
           height="600"
           className="small-img-1"
-          src={img2}
+          src={images[1] || img2Default}
           alt="About Us"
           data-scroll
           data-scroll-speed="5"
@@ -175,7 +188,7 @@ const About = () => {
           width="400"
           height="600"
           className="small-img-2"
-          src={img3}
+          src={images[2] || img3Default}
           alt="About Us"
           data-scroll
           data-scroll-speed="-2"

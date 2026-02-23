@@ -3,7 +3,7 @@ import React from "react";
 import { useLocomotiveScroll } from "react-locomotive-scroll";
 import styled from "styled-components";
 
-import Logo from "../assets/Svgs/star_white_48dp.svg";
+import fredLogo from "../assets/image/fredlogo.jpeg";
 
 const Section = styled.section`
   min-height: 100vh;
@@ -29,14 +29,25 @@ const LogoContainer = styled.div`
   justify-content: center;
   align-items: center;
 
-  img {
-    width: 10vw;
-    height: auto;
+  h2 {
+    font-family: 'Kaushan Script';
+    font-size: ${(props) => props.theme.fontxxxl};
+    color: #c9a84c;
+    line-height: 1;
+    letter-spacing: 2px;
+
+    @media (max-width: 48em) {
+      font-size: ${(props) => props.theme.fontxxl};
+    }
   }
 
   h3 {
     font-family: "Kaushan Script";
     font-size: ${(props) => props.theme.fontxxl};
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    font-weight: 300;
+    margin-top: -0.5rem;
 
     @media (max-width: 48em) {
       font-size: ${(props) => props.theme.fontxl};
@@ -126,16 +137,11 @@ const Footer = () => {
   return (
     <Section>
       <LogoContainer>
-        <img
-          width="300"
-          height="300"
-          src={Logo}
-          alt="Wibe"
-          data-scroll
-          data-scroll-speed="2"
-        />
+        <h2 data-scroll data-scroll-speed="2">
+          FredLine
+        </h2>
         <h3 data-scroll data-scroll-speed="-1">
-          Wibe Studio
+          Couture
         </h3>
       </LogoContainer>
       <FooterComponent
@@ -159,16 +165,6 @@ const Footer = () => {
           <li aria-hidden="true" onClick={() => handleScroll(".new-arrival")}>
             new arrival
           </li>
-          <li>
-            <a href="https://google.com" target={"_blank"} rel="noreferrer">
-              look book
-            </a>
-          </li>
-          <li>
-            <a href="https://google.com" target={"_blank"} rel="noreferrer">
-              reviews
-            </a>
-          </li>
         </ul>
         <Bottom>
           <span
@@ -176,7 +172,19 @@ const Footer = () => {
             data-scroll-speed="2"
             data-scroll-direction="horizontal"
           >
-            &copy; 2022. All Rights Reserved.
+            &copy; 2026. All Rights Reserved.
+          </span>
+          <span
+            data-scroll
+            data-scroll-speed="0"
+          >
+            📞 <a href="tel:0536567751">0536567751</a>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            💬 WhatsApp: <a href="https://wa.me/233540748161" target={"_blank"} rel="noreferrer">0540748161</a>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            ✉️ <a href="mailto:freda1669@gmail.com">freda1669@gmail.com</a>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            📍 Koforidua, Okorase (State Housing Junction)
           </span>
           <span
             data-scroll
@@ -189,7 +197,7 @@ const Footer = () => {
               target={"_blank"}
               rel="dofollow noreferrer"
             >
-              CodeBucks
+              ZeekNation
             </a>
           </span>
         </Bottom>

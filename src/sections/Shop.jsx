@@ -1,24 +1,23 @@
 import { motion } from "framer-motion";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
-import React, { useLayoutEffect, useRef } from "react";
+import React, { useLayoutEffect, useRef, useState, useEffect } from "react";
 import styled from "styled-components";
 
-import img1 from "../assets/Images/1.webp";
-import img2 from "../assets/Images/2.webp";
-import img3 from "../assets/Images/3.webp";
-import img4 from "../assets/Images/4.webp";
-import img5 from "../assets/Images/5.webp";
-import img6 from "../assets/Images/6.webp";
-import img7 from "../assets/Images/7.webp";
-import img8 from "../assets/Images/8.webp";
-import img9 from "../assets/Images/9.webp";
-import img10 from "../assets/Images/10.webp";
+import img1Default from "../assets/image/image 1.jpg";
+import img2Default from "../assets/image/image 14.jpg";
+import img3Default from "../assets/image/image 3.jpg";
+import img4Default from "../assets/image/image 5.jpg";
+import img5Default from "../assets/image/image 7.jpg";
+import img6Default from "../assets/image/image 9.jpg";
+import img7Default from "../assets/image/image 6.jpg";
+import img8Default from "../assets/image/image 11.jpg";
+import img9Default from "../assets/image/image 13.jpg";
+import img10Default from "../assets/image/image 4.jpg";
 
 const Section = styled(motion.section)`
   min-height: 100vh;
   height: auto;
-  /* width: 80vw; */
   width: 100%;
   margin: 0 auto;
   overflow: hidden;
@@ -27,15 +26,12 @@ const Section = styled(motion.section)`
   align-items: flex-start;
 
   position: relative;
-
-  /* background-color: orange; */
 `;
 
 const Title = styled.h1`
   font-size: ${(props) => props.theme.fontxxxl};
   font-family: "Kaushan Script";
   font-weight: 300;
-  /* text-transform: capitalize; */
   color: ${(props) => props.theme.text};
   text-shadow: 1px 1px 1px ${(props) => props.theme.body};
 
@@ -92,7 +88,6 @@ const Left = styled.div`
   }
 `;
 const Right = styled.div`
-  /* width: 65%; */
   position: absolute;
   left: 35%;
   padding-left: 30%;
@@ -106,12 +101,13 @@ const Right = styled.div`
 
 const Item = styled(motion.div)`
   display: inline-block;
-  width: 20rem;
-  /* background-color: black; */
+  width: 22rem;
   margin-right: 6rem;
   img {
     width: 100%;
-    height: auto;
+    height: 30rem;
+    object-fit: cover;
+    object-position: top;
     cursor: pointer;
   }
 
@@ -125,33 +121,50 @@ const Item = styled(motion.div)`
     width: 15rem;
   }
 `;
-//data-scroll data-scroll-speed="-2" data-scroll-direction="horizontal"
+
 const Product = ({ img, title = "" }) => {
   return (
-    // x: 100, y: -100
-    <Item
-      initial={{ filter: "grayscale(100%)" }}
-      whileInView={{ filter: "grayscale(0%)" }}
-      transition={{ duration: 0.5 }}
-      viewport={{ once: false, amount: "all" }}
-    >
+    <Item>
       <img width="400" height="600" src={img} alt={title} />
       <h1>{title}</h1>
     </Item>
   );
 };
 
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5005/api';
+
 const Shop = () => {
   gsap.registerPlugin(ScrollTrigger);
   const ref = useRef(null);
-
   const Horizontalref = useRef(null);
+
+  const [items, setItems] = useState([
+    { imageUrl: img1Default, name: "African Print Suit" },
+    { imageUrl: img2Default, name: "Ankara Ruffle Gown" },
+    { imageUrl: img3Default, name: "Bandhgala Suit" },
+    { imageUrl: img4Default, name: "Pinstripe Suit" },
+    { imageUrl: img5Default, name: "Boys Crossover Suit" },
+    { imageUrl: img6Default, name: "Boys Ankara Set" },
+    { imageUrl: img7Default, name: "Senator Set" },
+    { imageUrl: img8Default, name: "Senator Top" },
+    { imageUrl: img9Default, name: "Agbada Set" },
+    { imageUrl: img10Default, name: "Quilted Longcoat" },
+  ]);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/assets/shop`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data.length > 0) {
+          setItems(data.data);
+        }
+      })
+      .catch(err => console.error("Error fetching shop images:", err));
+  }, []);
 
   useLayoutEffect(() => {
     let element = ref.current;
-
     let scrollingElement = Horizontalref.current;
-
     let pinWrapWidth = scrollingElement.offsetWidth;
     let t1 = gsap.timeline();
 
@@ -161,11 +174,9 @@ const Shop = () => {
           trigger: element,
           start: "top top",
           end: `${pinWrapWidth} bottom`,
-          scroller: ".App", //locomotive-scroll
+          scroller: ".App",
           scrub: 1,
           pin: true,
-          // markers: true,
-          // anticipatePin: 1,
         },
         height: `${scrollingElement.scrollWidth}px`,
         ease: "none",
@@ -176,12 +187,10 @@ const Shop = () => {
           trigger: scrollingElement,
           start: "top top",
           end: `${pinWrapWidth} bottom`,
-          scroller: ".App", //locomotive-scroll
+          scroller: ".App",
           scrub: 1,
-          // markers: true,
         },
         x: -pinWrapWidth,
-
         ease: "none",
       });
       ScrollTrigger.refresh();
@@ -192,7 +201,7 @@ const Shop = () => {
       t1.kill();
       ScrollTrigger.kill();
     };
-  }, []);
+  }, [items]);
 
   return (
     <Section ref={ref} id="shop">
@@ -201,29 +210,21 @@ const Shop = () => {
       </Title>
       <Left>
         <p>
-          The brand new collection is currently being developed in USA. We
-          create our products using best quality material, including the use of
-          some of the pure fabrics to make our products. All products are made
-          using the best materials, from the finest cotton to the finest
-          fabrics.
+          Our brand new collection is crafted right here in Koforidua, Ghana. We
+          create our products using the finest quality materials — from premium
+          cotton to lush fabrics sourced across West Africa. All products are
+          made with precision and passion.
           <br /> <br />
-          We have lots of different clothing options like shoes, jackets and
-          dresses. Not only clothes but we also provide unique Jewellery as
-          well. It is great for us to carry our new clothes all around the
-          country and look different.
+          From Kaftans and Agbada to Vintage shirts, Trousers and exclusive
+          Ankara pieces for both men and women — FredLine Couture has something
+          for everyone. Visit us at Koforidua, Okorase and experience fashion
+          like never before.
         </p>
       </Left>
       <Right data-scroll ref={Horizontalref}>
-        <Product img={img3} title="Sweatshirts" />
-        <Product img={img4} title="Ethnic Wear" />
-        <Product img={img1} title="Man Basics" />
-        <Product img={img2} title="Tops" />
-        <Product img={img5} title="Blazers" />
-        <Product img={img6} title="Suits" />
-        <Product img={img7} title="Antiques" />
-        <Product img={img8} title="Jewellery" />
-        <Product img={img9} title="Watches" />
-        <Product img={img10} title="Special Edition" />
+        {items.map((item, index) => (
+          <Product key={index} img={item.imageUrl} title={item.name} />
+        ))}
       </Right>
     </Section>
   );

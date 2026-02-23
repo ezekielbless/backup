@@ -2,6 +2,8 @@ import { motion } from 'framer-motion';
 import React from 'react';
 import styled from 'styled-components';
 
+import fredLogo from '../assets/image/fredlogo.jpeg';
+
 const Container = styled(motion.div)`
   position: absolute;
   top: 0;
@@ -30,17 +32,14 @@ overflow: hidden;
     }
   }
 
-  svg {
-    width: 10vw;
-
+  img {
+    width: 12vw;
     height: auto;
-    overflow: visible;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    g {
-      path {
-        stroke: #fff;
-      }
+    border-radius: 10px;
+    object-fit: contain;
+
+    @media (max-width: 48em) {
+      width: 30vw;
     }
   }
 `;
@@ -95,26 +94,9 @@ const Loader = () => {
       exit={{ y: '100%', opacity: 0 }}
       transition={{ duration: 2 }}
     >
-      {/* <img src={star} alt="Wibe Fashion" /> */}
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        enableBackground="new 0 0 24 24"
-        height="48px"
-        viewBox="0 0 24 24"
-        width="48px"
-        fill="none"
-      >
-        <g>
-          <motion.path
-            variants={pathVariants}
-            initial="hidden"
-            animate="visible"
-            d="M12,17.27L18.18,21l-1.64-7.03L22,9.24l-7.19-0.61L12,2L9.19,8.63L2,9.24l5.46,4.73L5.82,21L12,17.27z"
-          />
-        </g>
-      </svg>
+      <img src={fredLogo} alt="FredLine Couture" />
       <Text variants={textVariants} initial="hidden" animate="visible">
-        Wibe Studio
+        FredLine
       </Text>
     </Container>
   );
