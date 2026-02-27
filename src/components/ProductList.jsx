@@ -1,7 +1,7 @@
 import React from "react";
 
 const ProductList = ({ products }) => {
-  if (!products || products.length === 0) return <div>No products found.</div>;
+  if (!products || products.length === 0) return null;
   return (
     <div style={{ margin: "2rem 0" }}>
       <h2>Products from Backend</h2>

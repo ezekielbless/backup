@@ -1,346 +1,398 @@
-import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import styled, { ThemeProvider } from 'styled-components';
-import { customOrderAPI } from '../services/api';
-import Logo from '../components/Logo';
+import { motion } from 'framer-motion';
+import { galleryAPI } from '../services/api';
 import { dark } from '../styles/Themes';
 import GlobalStyles from '../styles/GlobalStyles';
 
+const FontImport = styled.div`
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+`;
+
 const Nav = styled.nav`
   width: 100%;
-  padding: 2rem;
+  padding: 1.5rem 2rem;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  background-color: ${props => props.theme.body};
+  background-color: #ffffff;
+  border-bottom: 1px solid #e0e0e0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  @media (max-width: 48em) {
+    padding: 1rem 1.5rem;
+  }
+`;
+
+const NavButtons = styled.div`
+  display: flex;
+  gap: 1rem;
 `;
 
 const BackBtn = styled.button`
   background: transparent;
-  color: ${props => props.theme.text};
-  border: 1px solid ${props => props.theme.text};
-  padding: 0.5rem 1rem;
-  cursor: pointer;
-  font-size: ${props => props.theme.fontlg};
-  transition: all 0.3s ease;
-
-  &:hover {
-    background-color: ${props => props.theme.text};
-    color: ${props => props.theme.body};
-  }
-`;
-
-const Section = styled.section`
-  min-height: 100vh;
-  width: 100vw;
-  margin: 0 auto;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  background-color: ${props => props.theme.body};
-  color: ${props => props.theme.text};
-  padding: 4rem 2rem;
-`;
-
-const Title = styled.h1`
-  font-size: ${props => props.theme.fontxxl};
-  font-family: 'Kaushan Script';
-  font-weight: 300;
-  margin-bottom: 2rem;
-`;
-
-const Form = styled.form`
-  width: 60%;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-
-  @media (max-width: 64em) {
-    width: 80%;
-  }
-  @media (max-width: 48em) {
-    width: 95%;
-  }
-`;
-
-const Row = styled.div`
-  display: flex;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-
-  > * {
-    flex: 1;
-    min-width: 200px;
-  }
-`;
-
-const FormGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-`;
-
-const Label = styled.label`
-  font-size: ${props => props.theme.fontmd};
-`;
-
-const Input = styled.input`
-  padding: 1rem;
-  background: transparent;
-  border: 1px solid ${props => props.theme.text};
-  color: ${props => props.theme.text};
-  font-family: inherit;
-
-  &:focus {
-    outline: none;
-    border-color: ${props => `rgba(${props.theme.textRgba}, 0.5)`};
-  }
-`;
-
-const Select = styled.select`
-  padding: 1rem;
-  background: ${props => props.theme.body};
-  border: 1px solid ${props => props.theme.text};
-  color: ${props => props.theme.text};
-  font-family: inherit;
-
-  &:focus {
-    outline: none;
-    border-color: ${props => `rgba(${props.theme.textRgba}, 0.5)`};
-  }
-`;
-
-const TextArea = styled.textarea`
-  padding: 1rem;
-  background: transparent;
-  border: 1px solid ${props => props.theme.text};
-  color: ${props => props.theme.text};
-  font-family: inherit;
-  min-height: 120px;
-
-  &:focus {
-    outline: none;
-    border-color: ${props => `rgba(${props.theme.textRgba}, 0.5)`};
-  }
-`;
-
-const SubmitButton = styled.button`
-  padding: 1rem 2rem;
-  background-color: ${props => props.theme.text};
-  color: ${props => props.theme.body};
+  color: #D4AF37;
   border: none;
+  padding: 0.6rem 1.5rem;
   cursor: pointer;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
   text-transform: uppercase;
-  transition: all 0.3s ease;
-  margin-top: 1rem;
+  letter-spacing: 0.5px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 4px;
+
+  &:before {
+    content: '←';
+    margin-right: 0.5rem;
+    font-size: 1.1rem;
+  }
 
   &:hover {
-    transform: scale(1.05);
+    background-color: #D4AF37;
+    color: #000000;
+    transform: translateX(-2px);
   }
 
   &:active {
-    transform: scale(0.95);
+    transform: translateX(0);
   }
 
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
+  @media (max-width: 48em) {
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
   }
 `;
 
-const Message = styled.p`
-  margin-top: 1rem;
-  color: ${props => props.$error ? '#ff4d4d' : '#4BB543'};
-  font-weight: bold;
+const Container = styled.div`
+  min-height: 100vh;
+  width: 100%;
+  background: linear-gradient(135deg, #f8f8f8 0%, #ffffff 100%);
+  color: #000000;
+  padding: 3rem 2rem;
+  font-family: 'Poppins', sans-serif;
+
+  @media (max-width: 48em) {
+    padding: 2rem 1rem;
+  }
 `;
 
-const DesignPreview = styled.div`
+const Title = styled.h1`
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+  text-align: center;
+  color: #000000;
+  letter-spacing: -0.5px;
+
+  @media (max-width: 48em) {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+  }
+`;
+
+const FilterContainer = styled.div`
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+`;
+
+const FilterBtn = styled.button`
+  padding: 0.7rem 1.5rem;
+  background-color: ${props => props.active ? '#D4AF37' : 'transparent'};
+  color: ${props => props.active ? '#000000' : '#000000'};
+  border: 2px solid #D4AF37;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: ${props => props.active ? '700' : '600'};
+  letter-spacing: 0.3px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 4px;
+
+  &:hover {
+    background-color: #D4AF37;
+    color: #000000;
+    transform: translateY(-2px);
+  }
+`;
+
+const GalleryGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  @media (max-width: 64em) {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 48em) {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+`;
+
+const DesignCard = styled(motion.div)`
+  border: 1px solid #e0e0e0;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+  &:hover {
+    border-color: #D4AF37;
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(212, 175, 55, 0.15);
+  }
+`;
+
+const ImageWrapper = styled.div`
+  width: 100%;
+  height: 350px;
+  overflow: hidden;
+  background: #f5f5f5;
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-  padding: 1.5rem;
-  border: 1px solid ${props => `rgba(${props.theme.textRgba}, 0.3)`};
-  
+  justify-content: center;
+
   img {
-    width: 100px;
-    height: 150px;
-    object-fit: cover;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+
+    ${DesignCard}:hover & {
+      transform: scale(1.08);
+    }
+  }
+`;
+
+const DesignInfo = styled.div`
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  flex-grow: 1;
+`;
+
+const DesignTitle = styled.h3`
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+  color: #000000;
+  letter-spacing: -0.3px;
+`;
+
+const DesignCategory = styled.p`
+  font-size: 0.9rem;
+  color: #666666;
+  margin: 0;
+  text-transform: capitalize;
+  font-weight: 500;
+`;
+
+const DesignPrice = styled.p`
+  font-size: 1rem;
+  font-weight: 700;
+  color: #D4AF37;
+  margin: 0.5rem 0 0 0;
+`;
+
+const CustomizeBtn = styled.button`
+  padding: 0.9rem 1.5rem;
+  background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+  color: #000000;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-top: auto;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
   }
 
-  div {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(212, 175, 55, 0.3);
+
+    &::before {
+      left: 100%;
+    }
   }
+
+  &:active {
+    transform: translateY(0);
+  }
+`;
+
+const LoadingContainer = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 50vh;
+  font-size: 1.2rem;
+  color: #666666;
+  font-weight: 500;
+`;
+
+const EmptyState = styled.div`
+  text-align: center;
+  padding: 4rem 2rem;
+  font-size: 1.1rem;
+  color: #999999;
+  font-weight: 500;
 `;
 
 const CustomizePage = () => {
-    const location = useLocation();
-    const navigate = useNavigate();
-    // Get passed design state or set fallback for direct navigation
-    const design = location.state?.design || {
-        id: '',
-        name: 'Custom Order (No specific design selected)',
-        image: ''
+  const navigate = useNavigate();
+  const [products, setProducts] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [activeFilter, setActiveFilter] = useState('All');
+  const [categories, setCategories] = useState(['All']);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = async () => {
+    setLoading(true);
+    try {
+      const response = await galleryAPI.getAll();
+      if (response.success && response.data) {
+        // Extract unique categories from gallery
+        const uniqueCategories = ['All', ...new Set(response.data.map(p => p.category).filter(Boolean))];
+        setCategories(uniqueCategories);
+        setProducts(response.data);
+        setFilteredProducts(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching gallery images:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFilterChange = (category) => {
+    setActiveFilter(category);
+    if (category === 'All') {
+      setFilteredProducts(products);
+    } else {
+      const filtered = products.filter(p => p.category === category);
+      setFilteredProducts(filtered);
+    }
+  };
+
+  const handleCustomizeClick = (design) => {
+    const designData = {
+      id: design._id,
+      title: design.title,
+      image: design.imageUrl,
+      category: design.category,
+      description: design.description,
     };
+    navigate('/customize-design', { state: { design: designData } });
+  };
 
-    const [loading, setLoading] = useState(false);
-    const [status, setStatus] = useState('');
-    const [isError, setIsError] = useState(false);
+  const cardVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0 },
+  };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-        setStatus('Submitting for review...');
-        setIsError(false);
+  return (
+    <ThemeProvider theme={dark}>
+      <GlobalStyles />
+      <Nav>
+        <NavButtons>
+          <BackBtn onClick={() => navigate('/')}>Back Home</BackBtn>
+        </NavButtons>
+      </Nav>
 
-        const formData = new FormData(e.target);
-        const orderData = {
-            designId: design.id,
-            designTitle: design.name,
-            customerName: formData.get('customerName'),
-            email: formData.get('email'),
-            phone: formData.get('phone'),
-            selectedColor: formData.get('selectedColor'),
-            size: formData.get('size'),
-            fabricType: formData.get('fabricType'),
-            measurements: {
-                chest: formData.get('chest'),
-                waist: formData.get('waist'),
-                hip: formData.get('hip'),
-                length: formData.get('length'),
-            },
-            customNotes: formData.get('customNotes'),
-            referenceImageURL: formData.get('referenceImageURL')
-        };
+      <Container>
+        <Title>Fashion Design Gallery</Title>
 
-        try {
-            const response = await customOrderAPI.create(orderData);
-            if (response.success) {
-                setStatus('Order submitted successfully! We will review and get back to you soon.');
-                e.target.reset();
-            } else {
-                setIsError(true);
-                setStatus(response.error || 'Failed to submit order. Please try again.');
-            }
-        } catch (error) {
-            setIsError(true);
-            setStatus('An error occurred. Please try again later.');
-        } finally {
-            setLoading(false);
-        }
-    };
+        {/* Filter Section */}
+        <FilterContainer>
+          {categories.map((cat) => (
+            <FilterBtn
+              key={cat}
+              active={activeFilter === cat}
+              onClick={() => handleFilterChange(cat)}
+            >
+              {cat}
+            </FilterBtn>
+          ))}
+        </FilterContainer>
 
-    return (
-        <ThemeProvider theme={dark}>
-            <GlobalStyles />
-            <Nav>
-                <Logo />
-                <BackBtn onClick={() => navigate('/')}>Back to Gallery</BackBtn>
-            </Nav>
-            <Section>
-                <Title>Customize Your Order</Title>
-
-                <Form onSubmit={handleSubmit}>
-                    {design.name && (
-                        <DesignPreview>
-                            {design.image && <img src={design.image} alt={design.name} />}
-                            <div>
-                                <Label>Selected Design:</Label>
-                                <h2>{design.name}</h2>
-                            </div>
-                        </DesignPreview>
-                    )}
-
-                    <Title as="h3" style={{ fontSize: '1.5rem', marginBottom: '0.5rem', fontFamily: 'inherit' }}>Customer Details</Title>
-                    <Row>
-                        <FormGroup>
-                            <Label>Full Name *</Label>
-                            <Input type="text" name="customerName" required />
-                        </FormGroup>
-                        <FormGroup>
-                            <Label>Email Address *</Label>
-                            <Input type="email" name="email" required />
-                        </FormGroup>
-                        <FormGroup>
-                            <Label>Phone Number *</Label>
-                            <Input type="tel" name="phone" required />
-                        </FormGroup>
-                    </Row>
-
-                    <Title as="h3" style={{ fontSize: '1.5rem', marginBottom: '0.5rem', marginTop: '1rem', fontFamily: 'inherit' }}>Design Preferences</Title>
-                    <Row>
-                        <FormGroup>
-                            <Label>Preferred Color</Label>
-                            <Input type="text" name="selectedColor" placeholder="e.g. Navy Blue, Emerald Green" />
-                        </FormGroup>
-                        <FormGroup>
-                            <Label>Select Size *</Label>
-                            <Select name="size" required>
-                                <option value="">-- Select Size --</option>
-                                <option value="S">Small (S)</option>
-                                <option value="M">Medium (M)</option>
-                                <option value="L">Large (L)</option>
-                                <option value="XL">Extra Large (XL)</option>
-                                <option value="Custom">Custom Size (Fill measurements below)</option>
-                            </Select>
-                        </FormGroup>
-                        <FormGroup>
-                            <Label>Fabric Preference</Label>
-                            <Select name="fabricType">
-                                <option value="">-- Any --</option>
-                                <option value="Cotton">Cotton</option>
-                                <option value="Linen">Linen</option>
-                                <option value="Silk">Silk</option>
-                                <option value="Ankara">Ankara</option>
-                                <option value="Wool">Wool</option>
-                            </Select>
-                        </FormGroup>
-                    </Row>
-
-                    <Title as="h3" style={{ fontSize: '1.5rem', marginBottom: '0.5rem', marginTop: '1rem', fontFamily: 'inherit' }}>Custom Measurements (Optional)</Title>
-                    <Row>
-                        <FormGroup>
-                            <Label>Chest (inches/cm)</Label>
-                            <Input type="text" name="chest" placeholder="e.g. 40 in" />
-                        </FormGroup>
-                        <FormGroup>
-                            <Label>Waist (inches/cm)</Label>
-                            <Input type="text" name="waist" placeholder="e.g. 34 in" />
-                        </FormGroup>
-                        <FormGroup>
-                            <Label>Hip (inches/cm)</Label>
-                            <Input type="text" name="hip" placeholder="e.g. 42 in" />
-                        </FormGroup>
-                        <FormGroup>
-                            <Label>Length (inches/cm)</Label>
-                            <Input type="text" name="length" placeholder="e.g. 60 in" />
-                        </FormGroup>
-                    </Row>
-
-                    <Title as="h3" style={{ fontSize: '1.5rem', marginBottom: '0.5rem', marginTop: '1rem', fontFamily: 'inherit' }}>Additional Details</Title>
-                    <FormGroup>
-                        <Label>Reference Image URL (Optional)</Label>
-                        <Input type="url" name="referenceImageURL" placeholder="Link to an image if you have a specific reference" />
-                    </FormGroup>
-                    <FormGroup>
-                        <Label>Custom Modification Notes</Label>
-                        <TextArea name="customNotes" placeholder="Any specific tweaks from the original design? (e.g. 'Make it long sleeve', 'Remove the breast pocket')" />
-                    </FormGroup>
-
-                    <SubmitButton type="submit" disabled={loading}>
-                        {loading ? 'Submitting...' : 'Submit for Review'}
-                    </SubmitButton>
-
-                    {status && <Message $error={isError}>{status}</Message>}
-                </Form>
-            </Section>
-        </ThemeProvider>
-    );
+        {/* Gallery Section */}
+        {loading ? (
+          <LoadingContainer>Loading designs...</LoadingContainer>
+        ) : filteredProducts.length === 0 ? (
+          <EmptyState>No designs found in this category</EmptyState>
+        ) : (
+          <GalleryGrid>
+            {filteredProducts.map((design, index) => (
+              <DesignCard
+                key={design._id}
+                variants={cardVariants}
+                initial="hidden"
+                whileInView="visible"
+                transition={{ delay: index * 0.1, duration: 0.5 }}
+                viewport={{ once: true }}
+              >
+                <ImageWrapper>
+                  <img
+                    src={design.imageUrl}
+                    alt={design.altText || design.title}
+                    onError={(e) => {
+                      e.target.src = 'https://via.placeholder.com/300x300?text=Design+Image';
+                    }}
+                  />
+                </ImageWrapper>
+                <DesignInfo>
+                  <DesignTitle>{design.title}</DesignTitle>
+                  {design.category && <DesignCategory>{design.category}</DesignCategory>}
+                  {design.description && <DesignCategory>{design.description}</DesignCategory>}
+                  <CustomizeBtn onClick={() => handleCustomizeClick(design)}>
+                    Customize Design
+                  </CustomizeBtn>
+                </DesignInfo>
+              </DesignCard>
+            ))}
+          </GalleryGrid>
+        )}
+      </Container>
+    </ThemeProvider>
+  );
 };
 
 export default CustomizePage;

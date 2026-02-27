@@ -32,8 +32,8 @@ const Title = styled.h1`
   font-size: ${(props) => props.theme.fontxxxl};
   font-family: "Kaushan Script";
   font-weight: 300;
-  color: ${(props) => props.theme.text};
-  text-shadow: 1px 1px 1px ${(props) => props.theme.body};
+  color: #000000;
+  text-shadow: 1px 1px 1px #ffffff;
 
   position: absolute;
   top: 1rem;
@@ -50,8 +50,8 @@ const Title = styled.h1`
 
 const Left = styled.div`
   width: 35%;
-  background-color: ${(props) => props.theme.body};
-  color: ${(props) => props.theme.text};
+  background-color: #ffffff;
+  color: #000000;
 
   min-height: 100vh;
   z-index: 10;
@@ -67,6 +67,7 @@ const Left = styled.div`
     font-weight: 300;
     width: 80%;
     margin: 0 auto;
+    color: #000000;
   }
 
   @media (max-width: 64em) {

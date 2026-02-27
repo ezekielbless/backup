@@ -6,7 +6,7 @@ const Section = styled.section`
   width: 80vw;
   margin: 0 auto;
 
-  display: flex;
+  display: none;
   justify-content: center;
   align-items: center;
 
@@ -70,56 +70,6 @@ const Marquee = () => {
   return (
     <Section>
       <Container id="direction">
-        <Banner>
-          <span
-            data-scroll
-            data-scroll-direction="horizontal"
-            data-scroll-speed="8"
-            data-scroll-target="#direction"
-          >
-            Fashon is an armour
-          </span>
-        </Banner>
-        <Banner data-scroll data-scroll-speed="-2" data-scroll-target="#direction">
-          <span
-            data-scroll
-            data-scroll-direction="horizontal"
-            data-scroll-speed="-6"
-            data-scroll-target="#direction"
-          >
-            To survive everyday life
-          </span>
-        </Banner>
-        <Banner>
-          <span
-            data-scroll
-            data-scroll-direction="horizontal"
-            data-scroll-speed="6"
-            data-scroll-target="#direction"
-          >
-            One is never over-dressed or
-          </span>
-        </Banner>
-        <Banner>
-          <span
-            data-scroll
-            data-scroll-direction="horizontal"
-            data-scroll-speed="-4"
-            data-scroll-target="#direction"
-          >
-            under-dressed
-          </span>
-        </Banner>
-        <Banner data-scroll data-scroll-speed="6" data-scroll-target="#direction">
-          <span
-            data-scroll
-            data-scroll-direction="horizontal"
-            data-scroll-speed="6"
-            data-scroll-target="#direction"
-          >
-            with a Little Black Dress.
-          </span>
-        </Banner>
       </Container>
     </Section>
   );

@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5005/api';
 
 // Products API
 export const productAPI = {
@@ -147,6 +147,61 @@ export const customOrderAPI = {
   delete: async (id) => {
     const response = await fetch(`${API_BASE_URL}/custom-orders/${id}`, {
       method: 'DELETE',
+    });
+    return response.json();
+  }
+};
+
+// Gallery Images API
+export const galleryAPI = {
+  getAll: async () => {
+    const response = await fetch(`${API_BASE_URL}/gallery`);
+    return response.json();
+  },
+
+  getByCategory: async (category) => {
+    const response = await fetch(`${API_BASE_URL}/gallery/category/${category}`);
+    return response.json();
+  },
+
+  getAdminAll: async () => {
+    const response = await fetch(`${API_BASE_URL}/gallery/admin/all`);
+    return response.json();
+  },
+
+  getById: async (id) => {
+    const response = await fetch(`${API_BASE_URL}/gallery/${id}`);
+    return response.json();
+  },
+
+  create: async (data) => {
+    const response = await fetch(`${API_BASE_URL}/gallery`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return response.json();
+  },
+
+  update: async (id, data) => {
+    const response = await fetch(`${API_BASE_URL}/gallery/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return response.json();
+  },
+
+  delete: async (id) => {
+    const response = await fetch(`${API_BASE_URL}/gallery/${id}`, {
+      method: 'DELETE',
+    });
+    return response.json();
+  },
+
+  toggleActive: async (id) => {
+    const response = await fetch(`${API_BASE_URL}/gallery/${id}/toggle`, {
+      method: 'PATCH',
     });
     return response.json();
   }

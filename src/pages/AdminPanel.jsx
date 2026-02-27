@@ -1,23 +1,44 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
+import { ThemeProvider } from 'styled-components';
 import { motion } from 'framer-motion';
 import { inquiryAPI, customOrderAPI } from '../services/api';
+import AdminGalleryUpload from '../components/AdminGalleryUpload';
+import { dark } from '../styles/Themes';
+import GlobalStyles from '../styles/GlobalStyles';
+
+const FontImport = styled.div`
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+`;
 
 const Container = styled.div`
-  min-height: 100vh;
+  min-height: calc(100vh - 80px);
   width: 100%;
-  background-color: ${props => props.theme.body};
-  color: ${props => props.theme.text};
+  background: linear-gradient(135deg, #f8f8f8 0%, #ffffff 100%);
+  color: #000000;
   padding: 2rem;
+  font-family: 'Poppins', sans-serif;
   display: flex;
   flex-direction: column;
   align-items: center;
+
+  @media (max-width: 48em) {
+    padding: 1rem;
+  }
 `;
 
 const Title = styled.h1`
-  font-family: 'Kaushan Script';
-  font-size: ${props => props.theme.fontxxl};
+  font-size: 2.5rem;
+  font-weight: 700;
   margin-bottom: 2rem;
+  color: #000000;
+  letter-spacing: -0.5px;
+  text-align: center;
+
+  @media (max-width: 48em) {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+  }
 `;
 
 const TabContainer = styled.div`
@@ -29,16 +50,21 @@ const TabContainer = styled.div`
 `;
 
 const Tab = styled.button`
-  padding: 0.5rem 1.5rem;
-  background-color: ${props => props.active ? props.theme.text : 'transparent'};
-  color: ${props => props.active ? props.theme.body : props.theme.text};
-  border: 1px solid ${props => props.theme.text};
+  padding: 0.7rem 1.5rem;
+  background-color: ${props => props.active ? '#D4AF37' : 'transparent'};
+  color: ${props => props.active ? '#000000' : '#000000'};
+  border: 2px solid #D4AF37;
   cursor: pointer;
-  transition: all 0.3s ease;
+  font-weight: ${props => props.active ? '700' : '600'};
+  font-size: 0.95rem;
+  letter-spacing: 0.3px;
+  border-radius: 4px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
   &:hover {
-    background-color: ${props => props.theme.text};
-    color: ${props => props.theme.body};
+    background-color: #D4AF37;
+    color: #000000;
+    transform: translateY(-2px);
   }
 `;
 
@@ -51,12 +77,20 @@ const Grid = styled.div`
 `;
 
 const Card = styled.div`
-  border: 1px solid ${props => props.theme.text};
-  padding: 1rem;
+  border: 1px solid #e0e0e0;
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  background-color: ${props => props.$unread ? `rgba(${props.theme.textRgba}, 0.1)` : 'transparent'};
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: #D4AF37;
+    box-shadow: 0 8px 20px rgba(212, 175, 55, 0.15);
+  }
 `;
 
 const ImagePreview = styled.img`
@@ -66,10 +100,24 @@ const ImagePreview = styled.img`
 `;
 
 const Input = styled.input`
-  padding: 0.5rem;
+  padding: 0.7rem 0.5rem;
   background: transparent;
-  border: 1px solid ${props => props.theme.text};
-  color: ${props => props.theme.text};
+  border: none;
+  border-bottom: 2px solid #e0e0e0;
+  color: #000000;
+  font-family: inherit;
+  font-size: 1rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &::placeholder {
+    color: #999999;
+  }
+
+  &:focus {
+    outline: none;
+    border-bottom-color: #D4AF37;
+    background-color: rgba(212, 175, 55, 0.02);
+  }
 `;
 
 const ButtonGroup = styled.div`
@@ -79,43 +127,186 @@ const ButtonGroup = styled.div`
 `;
 
 const Button = styled.button`
-  padding: 0.5rem;
+  padding: 0.8rem 1.5rem;
   flex: 1;
-  background-color: ${props => {
-        if (props.danger) return '#ff4d4d';
-        if (props.success) return '#4BB543';
-        if (props.warning) return '#ffcc00';
-        return props.theme.text;
-    }};
-  color: ${props => props.warning ? '#000' : props.theme.body};
   border: none;
   cursor: pointer;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+  border-radius: 4px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background-color: ${props => {
+    if (props.danger) return '#ff4d4d';
+    if (props.success) return '#4BB543';
+    if (props.warning) return '#D4AF37';
+    return '#D4AF37';
+  }};
+  color: ${props => (props.warning || (!props.danger && !props.success)) ? '#000000' : '#ffffff'};
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+`;
+
+const FileInputWrapper = styled.div`
+  position: relative;
+  display: inline-block;
+`;
+
+const FileInput = styled.input`
+  display: none;
+`;
+
+const FileInputLabel = styled.label`
+  display: inline-block;
+  padding: 0.8rem 1.5rem;
+  background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+  color: #000000;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 6px rgba(212, 175, 55, 0.15);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+`;
+
+const UploadMethodWrapper = styled.div`
+  display: flex;
+  gap: 1.5rem;
+  padding: 1rem;
+  background: rgba(212, 175, 55, 0.05);
+  border-radius: 6px;
+  align-items: center;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    font-weight: 600;
+    color: #000000;
+    transition: all 0.3s ease;
+    margin: 0;
+
+    input[type="radio"] {
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+      accent-color: #D4AF37;
+    }
+
+    &:hover {
+      color: #D4AF37;
+    }
+  }
+`;
+
+const PreviewContainer = styled.div`
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+`;
+
+const ImagePreviewBox = styled.div`
+  width: 120px;
+  height: 120px;
+  border: 2px solid #D4AF37;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #f8f8f8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  p {
+    color: #999;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+`;
+
+const FormRowAssets = styled.div`
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+`;
+
+const FormGroupAssets = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 200px;
+`;
+
+const LabelAssets = styled.label`
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #000000;
+`;
+
+const FileNameDisplay = styled.span`
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: #666666;
+  word-break: break-word;
+  font-weight: 500;
 `;
 
 const InquiryHeader = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid ${props => `rgba(${props.theme.textRgba}, 0.2)`};
-  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #D4AF37;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
 `;
 
 const Badge = styled.span`
-  padding: 0.2rem 0.5rem;
+  padding: 0.4rem 0.8rem;
   border-radius: 4px;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
   background-color: ${props => {
         switch (props.status) {
             case 'Unread':
-            case 'Pending': return '#ffcc00';
+            case 'Pending': return '#D4AF37';
             case 'Read': return '#3498db';
             case 'Replied':
             case 'Approved': return '#4BB543';
             case 'Rejected': return '#ff4d4d';
-            default: return props.theme.text;
+            default: return '#D4AF37';
         }
     }};
-  color: ${props => (props.status === 'Unread' || props.status === 'Pending') ? '#000' : '#fff'};
+  color: ${props => (props.status === 'Unread' || props.status === 'Pending') ? '#000000' : '#ffffff'};
 `;
 
 const InquiryDetail = styled.div`
@@ -131,40 +322,98 @@ const InquiryDetail = styled.div`
 const InquiryMessage = styled.p`
   margin-top: 1rem;
   padding: 1rem;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(212, 175, 55, 0.08);
+  border-left: 4px solid #D4AF37;
   border-radius: 4px;
-  font-size: 0.9rem;
-  line-height: 1.4;
+  font-size: 0.95rem;
+  line-height: 1.6;
   white-space: pre-wrap;
+  color: #333333;
 `;
 
 const CustomOrderDetails = styled.div`
   margin-top: 1rem;
-  padding: 1rem;
-  background: rgba(0, 0, 0, 0.2);
+  padding: 1.5rem;
+  background: rgba(212, 175, 55, 0.08);
+  border-left: 4px solid #D4AF37;
   border-radius: 4px;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 
   h4 {
-    margin-bottom: 0.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: 0.2rem;
+    margin-bottom: 0.8rem;
+    color: #000000;
+    font-weight: 700;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #D4AF37;
   }
 
   p {
-    margin: 0.2rem 0;
+    margin: 0.4rem 0;
+    color: #333333;
+  }
+`;
+
+const ReferenceImageContainer = styled.div`
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed #D4AF37;
+
+  h5 {
+    color: #000000;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    max-height: 200px;
+    border-radius: 4px;
+    border: 1px solid #D4AF37;
+    margin-top: 0.5rem;
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+    }
+  }
+
+  a {
+    color: #D4AF37;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-block;
+    margin-top: 0.5rem;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 `;
 
 const AdminNoteArea = styled.textarea`
   width: 100%;
-  padding: 0.5rem;
+  padding: 0.8rem 0.5rem;
   margin-top: 0.5rem;
   background: transparent;
-  border: 1px solid ${props => props.theme.text};
-  color: ${props => props.theme.text};
+  border: none;
+  border-bottom: 2px solid #e0e0e0;
+  color: #000000;
   font-family: inherit;
-  min-height: 60px;
+  min-height: 80px;
+  resize: vertical;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 1rem;
+
+  &:focus {
+    outline: none;
+    border-bottom-color: #D4AF37;
+    background-color: rgba(212, 175, 55, 0.02);
+  }
+
+  &::placeholder {
+    color: #999999;
+  }
 `;
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5005/api';
@@ -176,6 +425,9 @@ const AdminPanel = () => {
     const [customOrders, setCustomOrders] = useState([]);
     const [loading, setLoading] = useState(false);
     const [filterStatus, setFilterStatus] = useState('All');
+    const [uploadMethod, setUploadMethod] = useState('url');
+    const [selectedFile, setSelectedFile] = useState(null);
+    const [filePreview, setFilePreview] = useState(null);
 
     useEffect(() => {
         if (activeTab === 'inquiries') {
@@ -259,11 +511,23 @@ const AdminPanel = () => {
     const handleAdd = async (e) => {
         e.preventDefault();
         const formData = new FormData(e.target);
+        let imageData;
+
+        if (uploadMethod === 'url') {
+            imageData = formData.get('imageUrl');
+        } else if (uploadMethod === 'file' && selectedFile) {
+            imageData = filePreview;
+        } else {
+            alert('Please select an image');
+            return;
+        }
+
         const newAsset = {
             section: activeTab,
-            imageUrl: formData.get('imageUrl'),
+            imageUrl: imageData,
             name: formData.get('name'),
         };
+
         try {
             const response = await fetch(`${API_BASE_URL}/assets`, {
                 method: 'POST',
@@ -273,10 +537,25 @@ const AdminPanel = () => {
             const data = await response.json();
             if (data.success) {
                 e.target.reset();
+                setSelectedFile(null);
+                setFilePreview(null);
+                setUploadMethod('url');
                 fetchAssets();
             }
         } catch (error) {
             console.error('Error adding asset:', error);
+        }
+    };
+
+    const handleFileSelect = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setSelectedFile(file);
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                setFilePreview(event.target.result);
+            };
+            reader.readAsDataURL(file);
         }
     };
 
@@ -329,14 +608,94 @@ const AdminPanel = () => {
 
     const renderAssets = () => (
         <>
-            <form onSubmit={handleAdd} style={{ marginBottom: '2rem', display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                <Input name="imageUrl" placeholder="Image URL" required style={{ flex: 1, minWidth: '200px' }} />
+            <form onSubmit={handleAdd} style={{ marginBottom: '2rem' }}>
+                {/* Upload Method Toggle */}
+                <UploadMethodWrapper>
+                    <label>
+                        <input
+                            type="radio"
+                            value="url"
+                            checked={uploadMethod === 'url'}
+                            onChange={(e) => {
+                                setUploadMethod(e.target.value);
+                                setSelectedFile(null);
+                                setFilePreview(null);
+                            }}
+                        />
+                        Upload from URL
+                    </label>
+                    <label>
+                        <input
+                            type="radio"
+                            value="file"
+                            checked={uploadMethod === 'file'}
+                            onChange={(e) => {
+                                setUploadMethod(e.target.value);
+                            }}
+                        />
+                        Upload from Computer
+                    </label>
+                </UploadMethodWrapper>
+
+                {/* Image Input Section */}
+                <div style={{ marginTop: '1.5rem' }}>
+                    {uploadMethod === 'url' ? (
+                        <FormGroupAssets>
+                            <LabelAssets>Image URL</LabelAssets>
+                            <Input
+                                name="imageUrl"
+                                placeholder="Enter image URL"
+                                required
+                                style={{ flex: 1 }}
+                            />
+                        </FormGroupAssets>
+                    ) : (
+                        <FormGroupAssets>
+                            <LabelAssets>Choose Image File</LabelAssets>
+                            <FileInputWrapper>
+                                <FileInput
+                                    type="file"
+                                    id="fileInput"
+                                    accept="image/*"
+                                    onChange={handleFileSelect}
+                                />
+                                <FileInputLabel htmlFor="fileInput">
+                                    Choose Image
+                                </FileInputLabel>
+                            </FileInputWrapper>
+                            {selectedFile && (
+                                <FileNameDisplay>
+                                    Selected: {selectedFile.name}
+                                </FileNameDisplay>
+                            )}
+                            {filePreview && (
+                                <ImagePreviewBox>
+                                    <img src={filePreview} alt="Preview" />
+                                </ImagePreviewBox>
+                            )}
+                        </FormGroupAssets>
+                    )}
+                </div>
+
+                {/* Name Input (for shop and new-arrival) */}
                 {(activeTab === 'shop' || activeTab === 'new-arrival') && (
-                    <Input name="name" placeholder="Image Name" style={{ flex: 1, minWidth: '200px' }} />
+                    <FormGroupAssets style={{ marginTop: '1rem' }}>
+                        <LabelAssets>Image Name</LabelAssets>
+                        <Input
+                            name="name"
+                            placeholder="Image Name"
+                            style={{ flex: 1 }}
+                        />
+                    </FormGroupAssets>
                 )}
-                <Button type="submit">Add Image</Button>
+
+                {/* Submit Button */}
+                <div style={{ marginTop: '1.5rem' }}>
+                    <Button type="submit">Add Image</Button>
+                </div>
             </form>
 
+            {/* Assets Grid */}
             <Grid>
                 {assets.map((asset) => (
                     <Card key={asset._id}>
@@ -427,8 +786,30 @@ const AdminPanel = () => {
                                 <h4>Customization Info</h4>
                                 <p><strong>Fabric:</strong> {order.fabricType || 'Any'}</p>
                                 <p><strong>Notes:</strong> {order.customNotes || 'No notes'}</p>
+                                
                                 {order.referenceImageURL && (
-                                    <p><strong>Ref:</strong> <a href={order.referenceImageURL} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>View Reference</a></p>
+                                    <ReferenceImageContainer>
+                                        <h5>Reference Image:</h5>
+                                        <img 
+                                            src={order.referenceImageURL} 
+                                            alt="Reference Design"
+                                            onError={(e) => { e.target.style.display = 'none'; }}
+                                        />
+                                        <a 
+                                            href="#" 
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                if (order.referenceImageURL.startsWith('data:')) {
+                                                    const newWindow = window.open();
+                                                    newWindow.document.write(`<img src="${order.referenceImageURL}" style="max-width: 100%; height: auto;" />`);
+                                                } else {
+                                                    window.open(order.referenceImageURL, '_blank');
+                                                }
+                                            }}
+                                        >
+                                            Open in New Tab
+                                        </a>
+                                    </ReferenceImageContainer>
                                 )}
                                 <div style={{ marginTop: '0.5rem' }}>
                                     <strong>Measurements:</strong>
@@ -463,22 +844,27 @@ const AdminPanel = () => {
     };
 
     return (
-        <Container>
-            <Title>Admin Panel</Title>
+        <ThemeProvider theme={dark}>
+            <GlobalStyles />
+            <Container>
+                <Title>Admin Panel</Title>
 
-            <TabContainer>
-                <Tab active={activeTab === 'about'} onClick={() => setActiveTab('about')}>About</Tab>
-                <Tab active={activeTab === 'shop'} onClick={() => setActiveTab('shop')}>New Collection</Tab>
-                <Tab active={activeTab === 'new-arrival'} onClick={() => setActiveTab('new-arrival')}>New Arrival</Tab>
-                <Tab active={activeTab === 'inquiries'} onClick={() => setActiveTab('inquiries')}>Inquiries</Tab>
-                <Tab active={activeTab === 'custom-orders'} onClick={() => setActiveTab('custom-orders')}>Custom Orders</Tab>
-            </TabContainer>
+                <TabContainer>
+                    <Tab active={activeTab === 'about'} onClick={() => setActiveTab('about')}>About</Tab>
+                    <Tab active={activeTab === 'shop'} onClick={() => setActiveTab('shop')}>New Collection</Tab>
+                    <Tab active={activeTab === 'new-arrival'} onClick={() => setActiveTab('new-arrival')}>New Arrival</Tab>
+                    <Tab active={activeTab === 'inquiries'} onClick={() => setActiveTab('inquiries')}>Inquiries</Tab>
+                    <Tab active={activeTab === 'custom-orders'} onClick={() => setActiveTab('custom-orders')}>Custom Orders</Tab>
+                    <Tab active={activeTab === 'gallery'} onClick={() => setActiveTab('gallery')}>Design Gallery</Tab>
+                </TabContainer>
 
-            {loading ? <p>Loading...</p> : (
-                activeTab === 'inquiries' ? renderInquiries() :
-                    (activeTab === 'custom-orders' ? renderCustomOrders() : renderAssets())
-            )}
-        </Container>
+                {loading ? <p>Loading...</p> : (
+                    activeTab === 'inquiries' ? renderInquiries() :
+                        (activeTab === 'custom-orders' ? renderCustomOrders() :
+                            (activeTab === 'gallery' ? <AdminGalleryUpload /> : renderAssets()))
+                )}
+            </Container>
+        </ThemeProvider>
     );
 };
 
